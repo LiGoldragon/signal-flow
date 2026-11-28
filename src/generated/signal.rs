@@ -5,6 +5,16 @@
     clippy::type_complexity
 )]
 #[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum TakeDownRejection {
+    UnknownAddress,
+    Locked,
+    CustodyUnresolved,
+    NativeCloseRefused,
+    PersistenceRefused,
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct SessionId(pub String);
@@ -1950,7 +1960,7 @@ pub struct Remind_Data {
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Input {
-    Start(LaunchProfile),
+    StartProfile(LaunchProfile),
     Refresh(flow_ethos::Address),
     ResolveRecipient(RecipientResolutionRequest),
     Stop(flow_ethos::FlowId),
@@ -1994,6 +2004,8 @@ pub enum Input {
     Answer(flow_ethos::RequestId),
     CloseRequest(flow_ethos::RequestId),
     SnapshotSends(std::option::Option<DeliveryCursor>),
+    Start(flow_ethos::Address),
+    TakeDown(flow_ethos::Address),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -2002,6 +2014,7 @@ pub enum Current_Data {
     Awake(flow_ethos::FlowId),
     Asleep,
     Unknown,
+    Down,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -2107,11 +2120,14 @@ pub enum Output {
     HandoverPending(HandoverPending),
     HandoverSuperseded(HandoverSuperseded),
     Down(flow_ethos::Address),
+    TakenDown(flow_ethos::Address),
+    TakeDownRejected(TakeDownRejection),
+    StartedDry(Launched),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
 pub trait Answering {
-    fn start(
+    fn start_profile(
         &self,
         launch_profile: &LaunchProfile,
     ) -> std::result::Result<Launched, Output>;
@@ -2261,6 +2277,14 @@ pub trait Answering {
         &self,
         delivery_cursor_option: &std::option::Option<DeliveryCursor>,
     ) -> std::result::Result<VisibleSendObservation, Output>;
+    fn start(
+        &self,
+        address: &flow_ethos::Address,
+    ) -> std::result::Result<PromptDeliveryIntent, Output>;
+    fn take_down(
+        &self,
+        address: &flow_ethos::Address,
+    ) -> std::result::Result<StartRejection, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -2270,8 +2294,10 @@ pub trait Answerable {
 impl Answerable for Input {
     fn answer<Nexus: Answering>(&self, nexus: &Nexus) -> Output {
         match self {
-            Input::Start(carried) => {
-                nexus.start(carried).map_or_else(|refusal| refusal, Output::Started)
+            Input::StartProfile(carried) => {
+                nexus
+                    .start_profile(carried)
+                    .map_or_else(|refusal| refusal, Output::Started)
             }
             Input::Refresh(carried) => {
                 nexus.refresh(carried).map_or_else(|refusal| refusal, Output::Refreshed)
@@ -2437,6 +2463,16 @@ impl Answerable for Input {
                 nexus
                     .snapshot_sends(carried)
                     .map_or_else(|refusal| refusal, Output::SendsSnapshotted)
+            }
+            Input::Start(carried) => {
+                nexus
+                    .start(carried)
+                    .map_or_else(|refusal| refusal, Output::StartAmbiguous)
+            }
+            Input::TakeDown(carried) => {
+                nexus
+                    .take_down(carried)
+                    .map_or_else(|refusal| refusal, Output::StartRejected)
             }
         }
     }

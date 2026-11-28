@@ -417,7 +417,7 @@
 Signal
 [
   flow_ethos:[ Aspect Address FlowId Request Context Verbatim SentBy QueueEntry NativeInput LogicalDeliveryId Message Process Metaflow Key Model Topic Subaspect OrdinarySocketPath MetaSocketPath ModelName HarnessKind Minutes AnswerableTask RequestId ResultPayload ] ]
-[ Start.LaunchProfile
+[ StartProfile.LaunchProfile
   Refresh.Address
   ResolveRecipient.RecipientResolutionRequest
   Stop.FlowId
@@ -460,7 +460,11 @@ Signal
   Remind.{ Address Minutes String }
   Answer.RequestId
   CloseRequest.RequestId
-  SnapshotSends.Option<DeliveryCursor> ]
+  SnapshotSends.Option<DeliveryCursor>
+  ; Start begins a fresh seat from only the address's whole crystals.
+  ; TakeDown closes as is, without asking for another crystallization.
+  Start.Address
+  TakeDown.Address ]
 [ Started.Launched
   Refreshed
   RecipientResolved.FlowNode
@@ -477,7 +481,7 @@ Signal
   Acknowledged
   RequestArchived.RequestId
   Released
-  Current.[ Awake.FlowId Asleep Unknown ]
+  Current.[ Awake.FlowId Asleep Unknown Down ]
   Listed.Vector<Metaflow>
   ThreadIdentified.Address
   Sent.VisibleSendReceipt                ; Send's; Send also answers SendAccepted, Deliver's
@@ -545,8 +549,12 @@ Signal
   HandoverPending
   HandoverSuperseded
   ; Send or Deliver found no running recipient before any admission.
-  Down.Address ]
+  Down.Address
+  TakenDown.Address
+  TakeDownRejected.TakeDownRejection
+  StartedDry.Launched ]
 [
+  TakeDownRejection.[ UnknownAddress Locked CustodyUnresolved NativeCloseRefused PersistenceRefused ]
   SessionId.String
   Tokens.Integer
   Timestamp.Integer
