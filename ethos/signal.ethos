@@ -543,7 +543,9 @@ Signal
   RestartQueued.FlowId
   ReapPending
   HandoverPending
-  HandoverSuperseded ]
+  HandoverSuperseded
+  ; Send or Deliver found no running recipient before any admission.
+  Down.Address ]
 [
   SessionId.String
   Tokens.Integer
@@ -792,7 +794,7 @@ Signal
   ; with the reader's own text.
   HandoverFault.[ InvalidPredecessor RootUnresolved NotUtf8 Unreadable.String ]
   HarnessFlagsRefusal.[ UnclosedSingleQuote UnclosedDoubleQuote TrailingEscape ]
-  StartRejection.[ CompositionRefused.CompositionRefusal MalformedHarnessFlags.HarnessFlagsRefusal LaunchRequestConflict LaunchPersistenceRefused NativeLaunchRefused.NativeLaunchRefusal BindingRefused.BindingRefusal RegistrationRefused.RegistrationRefusal IntentPersistenceRefused OriginUnavailable AddressAwake ContextRefused.ContextRefusal LeaveOutRefused.LeaveOutRefusal HarnessSpawnRefused.HarnessSpawnRefusal ModelRefused.ModelRefusal Undeclared TopicRefused.Topic ToolCatalogRefused.ToolCatalogRefusal ParkedLaunchDropped ]
+  StartRejection.[ CompositionRefused.CompositionRefusal MalformedHarnessFlags.HarnessFlagsRefusal LaunchRequestConflict LaunchPersistenceRefused NativeLaunchRefused.NativeLaunchRefusal BindingRefused.BindingRefusal RegistrationRefused.RegistrationRefusal IntentPersistenceRefused OriginUnavailable AddressAwake ContextRefused.ContextRefusal LeaveOutRefused.LeaveOutRefusal HarnessSpawnRefused.HarnessSpawnRefusal ModelRefused.ModelRefusal Undeclared TopicRefused.Topic ToolCatalogRefused.ToolCatalogRefusal ParkedLaunchDropped StartRequired ]
   ; RefreshRejection names why a refresh ended no flow: the metaflow is not
   ; Awake; a refresh, a waking or an unconfirmed launch holds its lock;
   ; Herdr refused to close the ending flow's pane; the flow's end was not
@@ -1044,7 +1046,8 @@ Signal
   PrivateSendResponse.[ SendAccepted.SendAcceptance
                         Refused.Refusal
                         Sent.SendReceipt
-                        Failed.SendFailure ]
+                        Failed.SendFailure
+                        Down.Address ]
   ; Public results project the private delivery ledger without its keys.
   ; Unresolved and Ambiguous preserve every open task and name why no answer
   ; was admitted.

@@ -836,6 +836,7 @@ pub enum StartRejection {
     TopicRefused(flow_ethos::Topic),
     ToolCatalogRefused(ToolCatalogRefusal),
     ParkedLaunchDropped,
+    StartRequired,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1617,6 +1618,7 @@ pub enum PrivateSendResponse {
     Refused(Refusal),
     Sent(SendReceipt),
     Failed(SendFailure),
+    Down(flow_ethos::Address),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -2104,6 +2106,7 @@ pub enum Output {
     ReapPending(ReapPending),
     HandoverPending(HandoverPending),
     HandoverSuperseded(HandoverSuperseded),
+    Down(flow_ethos::Address),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
