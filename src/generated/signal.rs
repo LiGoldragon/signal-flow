@@ -185,6 +185,11 @@ pub enum LeaveOut {
     CodexEnvironmentContext,
     CodexPermissions,
     CodexDeveloperInstructions,
+    CodexApps,
+    CodexPlugins,
+    CodexImageGeneration,
+    CodexWebSearch,
+    CodexGoals,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
