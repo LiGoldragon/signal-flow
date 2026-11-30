@@ -1,5 +1,12 @@
 # Upgrades
 
+## 0.77.0: named Codex feature exclusions
+
+Appends CodexApps, CodexPlugins, CodexImageGeneration, CodexWebSearch and
+CodexGoals to LeaveOut. Existing variant ordinals stay unchanged. The
+ordinary greeting digest changes; pair with the meta release pinned to
+this exact ordinary revision and publish matching clients and daemon.
+
 ## 0.70.0: a bounded send snapshot; exact explicit tool catalogues
 
 Built on 0.69.0 (`da01bb0`), on the same ethos-zero 27.0.0 (`8c95310`),
