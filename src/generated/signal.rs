@@ -1488,6 +1488,28 @@ pub struct SendRequest {
     pub sendable_message: SendableMessage,
 }
 #[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ToSeveral_Data {
+    pub address_vector: std::vec::Vec<flow_ethos::Address>,
+    pub sendable_message: SendableMessage,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum Sending {
+    ToOne(SendRequest),
+    ToSeveral(ToSeveral_Data),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum Reached {
+    Sent(flow_ethos::RequestId),
+    Down(flow_ethos::Address),
+    Refused(VisibleRefusal),
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct DeliveryCursor(pub i64);
@@ -2006,6 +2028,7 @@ pub enum Input {
     SnapshotSends(std::option::Option<DeliveryCursor>),
     Start(flow_ethos::Address),
     TakeDown(flow_ethos::Address),
+    SendSeveral(std::vec::Vec<Sending>),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -2123,6 +2146,7 @@ pub enum Output {
     TakenDown(flow_ethos::Address),
     TakeDownRejected(TakeDownRejection),
     StartedDry(Launched),
+    SentSeveral(std::vec::Vec<Reached>),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -2284,6 +2308,10 @@ pub trait Answering {
     fn take_down(
         &self,
         address: &flow_ethos::Address,
+    ) -> std::result::Result<StartRejection, Output>;
+    fn send_several(
+        &self,
+        sending_vector: &std::vec::Vec<Sending>,
     ) -> std::result::Result<StartRejection, Output>;
 }
 #[rustfmt::skip]
@@ -2473,6 +2501,11 @@ impl Answerable for Input {
                 nexus
                     .take_down(carried)
                     .map_or_else(|refusal| refusal, Output::StartRejected)
+            }
+            Input::SendSeveral(carried) => {
+                nexus
+                    .send_several(carried)
+                    .map_or_else(|refusal| refusal, Output::RehearseRejected)
             }
         }
     }

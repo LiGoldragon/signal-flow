@@ -464,7 +464,8 @@ Signal
   ; Start begins a fresh seat from only the address's whole crystals.
   ; TakeDown closes as is, without asking for another crystallization.
   Start.Address
-  TakeDown.Address ]
+  TakeDown.Address
+  SendSeveral.Vector<Sending> ]
 [ Started.Launched
   Refreshed
   RecipientResolved.FlowNode
@@ -552,7 +553,8 @@ Signal
   Down.Address
   TakenDown.Address
   TakeDownRejected.TakeDownRejection
-  StartedDry.Launched ]
+  StartedDry.Launched
+  SentSeveral.Vector<Reached> ]
 [
   TakeDownRejection.[ UnknownAddress Locked CustodyUnresolved NativeCloseRefused PersistenceRefused ]
   SessionId.String
@@ -1017,6 +1019,12 @@ Signal
   VisibleSender.[ Sender.Address Unknown Notification Unbound ]
   VisibleNativeInput.{ VisibleSender DeliveredMessage }
   SendRequest.{ Address SendableMessage }
+  ; Expand in written entry and address order; are all ordinary Send admissions.
+  Sending.[ ToOne.SendRequest
+             ToSeveral.{ Vector<Address> SendableMessage } ]
+  Reached.[ Sent.RequestId
+            Down.Address
+            Refused.VisibleRefusal ]
   DeliveryCursor.Integer
   Namespace.String
   Counter.Integer
