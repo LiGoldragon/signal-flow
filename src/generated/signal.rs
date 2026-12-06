@@ -1613,7 +1613,7 @@ pub enum Reached {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct Flow {
+pub struct RunningFlow {
     pub address: flow_ethos::Address,
     pub flow_id: flow_ethos::FlowId,
 }
@@ -1791,7 +1791,7 @@ pub enum VisibleRefusal {
 pub enum VisibleUnknown {
     Address(flow_ethos::Address),
     Lock(flow_ethos::Lock),
-    FlowIdentity,
+    Flow,
     Key(flow_ethos::Key),
 }
 #[rustfmt::skip]
@@ -2258,7 +2258,7 @@ pub enum Output {
     StartedDry(Launched),
     SentSeveral(std::vec::Vec<Reached>),
     UnknownFaculty(flow_ethos::Target),
-    Flows(std::vec::Vec<Flow>),
+    Flows(std::vec::Vec<RunningFlow>),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]

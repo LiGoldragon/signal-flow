@@ -809,7 +809,7 @@ fn faculties_and_flows_queries_and_answers_roundtrip() {
         .unwrap();
     assert_eq!(
         restored,
-        Output::Flows(vec![signal_flow::Flow {
+        Output::Flows(vec![signal_flow::RunningFlow {
             address,
             flow_id: signal_flow::FlowId("f1c841".to_string()),
         }])

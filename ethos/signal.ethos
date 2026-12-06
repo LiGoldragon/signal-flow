@@ -571,7 +571,7 @@ Signal
   ; A Send, an Interrupt or a SendSeveral named a faculty the directory
   ; does not hold, by a name or an address; nothing was admitted.
   UnknownFaculty.Target
-  Flows.Vector<Flow> ]
+  Flows.Vector<RunningFlow> ]
 [
   TakeDownRejection.[ UnknownAddress Locked CustodyUnresolved NativeCloseRefused PersistenceRefused ]
   SessionId.String
@@ -1060,7 +1060,7 @@ Signal
             Down.Address
             Refused.VisibleRefusal ]
   ; One running flow: the address it runs at and its id.
-  Flow.{ Address FlowId }
+  RunningFlow.{ Address FlowId }
   DeliveryCursor.Integer
   Namespace.String
   Counter.Integer
@@ -1123,7 +1123,7 @@ Signal
                    RequestIdDrawsCollided
                    MinutesRefused.MinutesRefusal
                    PermaflowHeld.Address ]
-  VisibleUnknown.[ Address Lock.:flow_ethos:Lock FlowIdentity Key ]
+  VisibleUnknown.[ Address Lock.:flow_ethos:Lock Flow Key ]
   VisibleDeliveryState.[ Queued
                          Attempting
                          Retryable.RetryCause
