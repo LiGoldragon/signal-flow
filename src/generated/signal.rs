@@ -7,6 +7,13 @@
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Metaflow {
+    pub faculty: flow_ethos::Faculty,
+    pub state: flow_ethos::State,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum TakeDownRejection {
     UnknownAddress,
     Locked,
@@ -1673,14 +1680,14 @@ pub enum DeliveryState {
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct SendReceipt {
-    pub logical_delivery_id: flow_ethos::LogicalDeliveryId,
+    pub delivery_id: flow_ethos::DeliveryId,
     pub request_id: flow_ethos::RequestId,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct SendFailure_Admitted_Data {
-    pub logical_delivery_id: flow_ethos::LogicalDeliveryId,
+    pub delivery_id: flow_ethos::DeliveryId,
     pub request_id: flow_ethos::RequestId,
     pub send_failure_reason: SendFailureReason,
 }
@@ -1705,7 +1712,7 @@ pub enum SendFailureReason {
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct SendAcceptance {
-    pub logical_delivery_id: flow_ethos::LogicalDeliveryId,
+    pub delivery_id: flow_ethos::DeliveryId,
     pub request_id: flow_ethos::RequestId,
     pub delivery_cursor: DeliveryCursor,
     pub delivery_state: DeliveryState,
@@ -1715,7 +1722,7 @@ pub struct SendAcceptance {
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct DeliverySnapshot {
     pub delivery_cursor: DeliveryCursor,
-    pub logical_delivery_id: flow_ethos::LogicalDeliveryId,
+    pub delivery_id: flow_ethos::DeliveryId,
     pub request_id: flow_ethos::RequestId,
     pub sent_by: flow_ethos::SentBy,
     pub address: flow_ethos::Address,
@@ -1734,7 +1741,7 @@ pub struct SendObservation {
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum DrainState {
     Delivered,
-    Held(std::vec::Vec<flow_ethos::LogicalDeliveryId>),
+    Held(std::vec::Vec<flow_ethos::DeliveryId>),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1752,6 +1759,7 @@ pub enum PrivateSendResponse {
     Sent(SendReceipt),
     Failed(SendFailure),
     Down(flow_ethos::Address),
+    Kept(flow_ethos::RequestId),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1864,8 +1872,6 @@ pub enum ArchiveHold {
     AttemptUnfinished,
     SimplifiedReplyOpen,
     AnswerUndelivered,
-    TaskAnnouncementAdmitted,
-    UpgradeAssignmentAdmitted,
     DirectSendInFlight,
     DeliveryNotEnded,
 }
@@ -2131,6 +2137,7 @@ pub enum Input {
     TakeDown(flow_ethos::Address),
     SendSeveral(std::vec::Vec<Sending>),
     Interrupt(TargetedRequest),
+    MetaflowsWithIds,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -2178,7 +2185,7 @@ pub enum Output {
     RequestArchived(flow_ethos::RequestId),
     Released,
     Current(Current_Data),
-    Listed(std::vec::Vec<flow_ethos::Metaflow>),
+    Listed(std::vec::Vec<flow_ethos::Faculty>),
     ThreadIdentified(flow_ethos::Address),
     Sent(VisibleSendReceipt),
     SendsObserved(VisibleSendObservation),
@@ -2250,6 +2257,7 @@ pub enum Output {
     StartedDry(Launched),
     SentSeveral(std::vec::Vec<Reached>),
     UnknownFaculty(flow_ethos::Target),
+    ListedWithIds(std::vec::Vec<Metaflow>),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -2312,7 +2320,7 @@ pub trait Answering {
     ) -> std::result::Result<Current_Data, Output>;
     fn metaflows(
         &self,
-    ) -> std::result::Result<std::vec::Vec<flow_ethos::Metaflow>, Output>;
+    ) -> std::result::Result<std::vec::Vec<flow_ethos::Faculty>, Output>;
     fn identify_thread(
         &self,
         identify_thread: &IdentifyThread_Data,
@@ -2420,6 +2428,9 @@ pub trait Answering {
         &self,
         targeted_request: &TargetedRequest,
     ) -> std::result::Result<RefreshRejection, Output>;
+    fn metaflows_with_ids(
+        &self,
+    ) -> std::result::Result<RecipientResolutionRejection, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -2618,6 +2629,11 @@ impl Answerable for Input {
                 nexus
                     .interrupt(carried)
                     .map_or_else(|refusal| refusal, Output::RefreshRejected)
+            }
+            Input::MetaflowsWithIds => {
+                nexus
+                    .metaflows_with_ids()
+                    .map_or_else(|refusal| refusal, Output::RecipientResolutionRejected)
             }
         }
     }
