@@ -175,34 +175,7 @@ pub struct StopsReported(pub i64);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub enum LeaveOut {
-    ClaudeAiConnectors,
-    ConfiguredMcpServers,
-    AgentTool,
-    ExplorePlanAgents,
-    FileTools,
-    WorkflowTool,
-    ScheduleWakeupTool,
-    ReportFindingsTool,
-    ListAgentsTool,
-    CronTools,
-    WebTools,
-    DeferredTools,
-    SkillTool,
-    BundledSkills,
-    ClaudeMd,
-    GitInstructions,
-    AttributionReminder,
-    UserSettings,
-    ToolSearch,
-    BashTool,
-    CodexSkillListing,
-    CodexAgentsMd,
-    CodexCollaborationMode,
-    CodexEnvironmentContext,
-    CodexPermissions,
-    CodexDeveloperInstructions,
-}
+pub struct LeaveOut(pub flow_ethos::FeatureName);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
@@ -619,9 +592,7 @@ pub enum BindingRefusal {
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum LeaveOutRefusal {
-    Indispensable(LeaveOut),
-    NeedsWorkflowLeftOut(LeaveOut),
-    NotForHarness(LeaveOut),
+    UnknownFeature(LeaveOut),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]

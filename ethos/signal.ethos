@@ -425,7 +425,7 @@
 
 Signal
 [
-  flow_ethos:[ Aspect Address FlowId Request Context Verbatim SentBy QueueEntry NativeInput DeliveryId Message Process ObservedMetaflow.Metaflow State Faculty Key Model Topic Subaspect OrdinarySocketPath MetaSocketPath ModelName HarnessKind Minutes AnswerableTask RequestId ResultPayload MessageSender Target ] ]
+  flow_ethos:[ Aspect Address FlowId Request Context Verbatim SentBy QueueEntry NativeInput DeliveryId Message Process ObservedMetaflow.Metaflow State Faculty Key Model Topic Subaspect OrdinarySocketPath MetaSocketPath ModelName HarnessKind Minutes AnswerableTask RequestId ResultPayload MessageSender Target FeatureName ] ]
 [ StartProfile.LaunchProfile
   Refresh.Address
   ResolveRecipient.RecipientResolutionRequest
@@ -615,17 +615,14 @@ Signal
   TranscriptRootInode.String
   PartsSubmitted.Integer
   StopsReported.Integer
-  ; A leave-out names one part of a harness's start that a flow goes
-  ; without: a tool or tool group, an instruction block, or a harness
-  ; feature. Each turns into the harness's own flag, environment variable
-  ; or setting. UserSettings is indispensable because Herdr's SessionStart
-  ; hook binds the flow. SkillTool and BundledSkills are refused unless
-  ; WorkflowTool is left out too, since Workflow then inlines its authoring
-  ; reference. A Claude leave-out is refused for Codex and vice versa.
-  ; The six Codex leave-outs are retired words: each is read as the
-  ; configured Codex tool group of its name, and a Codex tool group's
-  ; settings are configuration, never code.
-  LeaveOut.[ ClaudeAiConnectors ConfiguredMcpServers AgentTool ExplorePlanAgents FileTools WorkflowTool ScheduleWakeupTool ReportFindingsTool ListAgentsTool CronTools WebTools DeferredTools SkillTool BundledSkills ClaudeMd GitInstructions AttributionReminder UserSettings ToolSearch BashTool CodexSkillListing CodexAgentsMd CodexCollaborationMode CodexEnvironmentContext CodexPermissions CodexDeveloperInstructions ]
+  ; A leave-out names one feature of a harness's start that a flow goes
+  ; without: a tool or tool group, an instruction block, or any other part
+  ; the harness declares as a feature. Each feature is declared by its
+  ; harness as configuration (flow-ethos HarnessFeatures), with the effects
+  ; that turn it into the harness's own flag, environment variable or
+  ; setting; the contract names no feature. A leave-out no declaration of
+  ; the flow's harness holds is refused as an unknown feature.
+  LeaveOut.FeatureName
   LeaveOuts.Vector<LeaveOut>
   ; The tool surface a metaflow declares for every launch.
   FlowKind.[ Regular Simplified ]
@@ -717,9 +714,8 @@ Signal
   ; the system text exceeds one argument; or one module with its part
   ; header does not fit one message.
   ; LeaveOutRefusal names why a Start's effective leave-outs were refused:
-  ; a part a flow cannot go without, a skill leave-out with Workflow kept,
-  ; or a leave-out of the other harness.
-  LeaveOutRefusal.[ Indispensable.LeaveOut NeedsWorkflowLeftOut.LeaveOut NotForHarness.LeaveOut ]
+  ; a leave-out the declaration of the flow's harness holds no feature for.
+  LeaveOutRefusal.[ UnknownFeature.LeaveOut ]
   ; ModelRefusal names why a Start's model was refused: no model is
   ; configured for its Address's Model, or the configured model,
   ; which it carries, is another one. Models are compared exactly, name for

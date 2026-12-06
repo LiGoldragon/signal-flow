@@ -113,8 +113,8 @@ fn launch_composition_types_round_trip_without_changing_ordinary_variants() {
         flow_id_option: Some(signal_flow::FlowId("836818".to_string())),
         herdr_session_name: signal_flow::HerdrSessionName("messaging-build".to_string()),
         leave_outs_option: Some(signal_flow::LeaveOuts(vec![
-            signal_flow::LeaveOut::SkillTool,
-            signal_flow::LeaveOut::WorkflowTool,
+            signal_flow::LeaveOut(flow_ethos::FeatureName("SkillTool".to_string())),
+            signal_flow::LeaveOut(flow_ethos::FeatureName("WorkflowTool".to_string())),
         ])),
         flow_kind: signal_flow::FlowKind::Regular,
         tool_set: signal_flow::ToolSet::Default,
@@ -147,8 +147,8 @@ fn launch_composition_types_round_trip_without_changing_ordinary_variants() {
         },
         target_receipt_request: receipt_request,
         leave_outs: signal_flow::LeaveOuts(vec![
-            signal_flow::LeaveOut::SkillTool,
-            signal_flow::LeaveOut::WorkflowTool,
+            signal_flow::LeaveOut(flow_ethos::FeatureName("SkillTool".to_string())),
+            signal_flow::LeaveOut(flow_ethos::FeatureName("WorkflowTool".to_string())),
         ]),
     };
 
@@ -423,7 +423,7 @@ fn a_send_names_its_recipient_and_deliver_all_names_a_metaflow() {
         );
     }
     for text in [
-        "Send.{ { Mind core Sol } Soft.Order.«Review the drain fix» }",
+        "Send.{ { Mind core Sol } Order.«Review the drain fix» }",
         "DeliverAll.{ Psyche core Opus }",
         "Launch.{ { Mind core Astra } Predecessors.2 brief }",
         "Launch.{ { Mind core Astra } Custom.[ 36b71b e3c8c1 ] brief }",
@@ -863,8 +863,8 @@ fn start_names_the_address_of_the_seat_it_launches() {
         "StartRejected.TopicRefused.FlowRepair",
         "StartRejected.ContextRefused.MetaflowMismatch",
         "StartRejected.ContextRefused.ModuleTooLarge",
-        "StartRejected.LeaveOutRefused.Indispensable.ToolSearch",
-        "StartRejected.LeaveOutRefused.NeedsWorkflowLeftOut.SkillTool",
+        "StartRejected.LeaveOutRefused.UnknownFeature.ToolSearch",
+        "StartRejected.LeaveOutRefused.UnknownFeature.SkillTool",
     ] {
         let response = Potential::<Output>::from(text)
             .actualize(&mut budget())
@@ -970,7 +970,7 @@ fn identify_thread_and_its_refusal_have_concrete_datoms() {
 #[test]
 fn durable_admission_and_resumable_sender_outcomes_round_trip() {
     for text in [
-        "Send.{ { Mind flow Sol } MiddleAbrupt.Notice.ready }",
+        "Send.{ { Mind flow Sol } Notice.ready }",
         "ObserveSends.None",
         "ObserveSender.{ { 17 99 } None Some.4 }",
         "ObserveDeliveries.Some.4",
@@ -1131,7 +1131,7 @@ fn remind_is_gone_and_a_task_with_minutes_stands_in_its_place() {
             "{text} still reads"
         );
     }
-    let task = "Send.{ { Mind core Sol } Soft.Task.{ 30 «Check the capsule run.» } }";
+    let task = "Send.{ { Mind core Sol } Task.{ 30 «Check the capsule run.» } }";
     let query = Potential::<Input>::from(task)
         .actualize(&mut budget())
         .unwrap_or_else(|error| panic!("{task}: {error:?}"));
@@ -1360,7 +1360,7 @@ fn every_queue_and_request_operation_round_trips_as_text() {
         "Remind.{ { Mind core Sol } 30 «Check the gate.» }",
         "Answer.k7ph",
         "CloseRequest.k7ph",
-        "Send.{ { Psyche core Fable } Soft.Living.{ «the drain» «Fix it today.» } }",
+        "Send.{ { Psyche core Fable } Living.{ «the drain» «Fix it today.» } }",
     ] {
         let query = Potential::<Input>::from(text)
             .actualize(&mut budget())
@@ -1414,7 +1414,7 @@ fn every_queue_and_request_operation_round_trips_as_text() {
                             model: signal_flow::Model::Fable,
                         }),
                         delivered_message: signal_flow::DeliveredMessage::MiddleAbrupt(
-                            signal_flow::DeliveredRequest::Order(signal_flow::Order_Data {
+                            signal_flow::DeliveredRequest::Order(signal_flow::DeliveredRequest_Order_Data {
                                 request_id: signal_flow::RequestId("k7ph".to_string()),
                                 string: "Review the drain fix.".to_string(),
                             }),
@@ -1440,22 +1440,18 @@ fn every_queue_and_request_operation_round_trips_as_text() {
             Output::Reminded(signal_flow::RequestId("k7ph".to_string())),
         ),
         (
-            "Answered.{ Sender.{ Mind core Sol } Soft.Result.{ k7ph «Reviewed; green.» } }",
-            Output::Answered(signal_flow::VisibleNativeInput {
-                visible_sender: signal_flow::VisibleSender::Sender(signal_flow::Address {
-                    aspect: Aspect::Mind,
-                    topic: signal_flow::Topic("core".to_string()),
-                    model: signal_flow::Model::Sol,
-                }),
-                delivered_message: signal_flow::DeliveredMessage::Soft(
-                    signal_flow::DeliveredRequest::Result(
-                        signal_flow::DeliveredRequest_Result_Data {
-                            request_id: signal_flow::RequestId("k7ph".to_string()),
-                            string: "Reviewed; green.".to_string(),
-                        },
-                    ),
-                ),
-            }),
+            "Answered.Result.{ { Mind core Sol } k7ph «Reviewed; green.» }",
+            Output::Answered(signal_flow::Reading::Result(
+                signal_flow::Reading_Result_Data {
+                    message_sender: flow_ethos::MessageSender::Addressed(signal_flow::Address {
+                        aspect: Aspect::Mind,
+                        topic: signal_flow::Topic("core".to_string()),
+                        model: signal_flow::Model::Sol,
+                    }),
+                    request_id: signal_flow::RequestId("k7ph".to_string()),
+                    string: "Reviewed; green.".to_string(),
+                },
+            )),
         ),
         (
             "AnswerRejected.Open",
@@ -1526,11 +1522,11 @@ fn every_queue_and_request_operation_round_trips_as_text() {
 fn a_send_holding_nested_and_escaped_guillemets_round_trips_as_text() {
     for (text, order) in [
         (
-            "Send.{ { Mind core Sol } Soft.Order.«Title «The Belief Nexus made small»» }",
+            "Send.{ { Mind core Sol } Order.«Title «The Belief Nexus made small»» }",
             "Title «The Belief Nexus made small»",
         ),
         (
-            "Send.{ { Mind core Sol } Soft.Order.«an unbalanced \\» inside» }",
+            "Send.{ { Mind core Sol } Order.«an unbalanced \\» inside» }",
             "an unbalanced » inside",
         ),
     ] {
@@ -1541,8 +1537,8 @@ fn a_send_holding_nested_and_escaped_guillemets_round_trips_as_text() {
             panic!("a Send: {query:?}")
         };
         assert_eq!(
-            send.sendable_message,
-            signal_flow::SendableMessage::Soft(signal_flow::SendableRequest::Order(order.into()))
+            send.sendable_request,
+            signal_flow::SendableRequest::Order(order.into())
         );
         assert_eq!(query.datomize(vec![]).protosize().compact(), text);
     }
