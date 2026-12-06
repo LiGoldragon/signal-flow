@@ -604,6 +604,9 @@ Signal
   ; hook binds the flow. SkillTool and BundledSkills are refused unless
   ; WorkflowTool is left out too, since Workflow then inlines its authoring
   ; reference. A Claude leave-out is refused for Codex and vice versa.
+  ; The six Codex leave-outs are retired words: each is read as the
+  ; configured Codex tool group of its name, and a Codex tool group's
+  ; settings are configuration, never code.
   LeaveOut.[ ClaudeAiConnectors ConfiguredMcpServers AgentTool ExplorePlanAgents FileTools WorkflowTool ScheduleWakeupTool ReportFindingsTool ListAgentsTool CronTools WebTools DeferredTools SkillTool BundledSkills ClaudeMd GitInstructions AttributionReminder UserSettings ToolSearch BashTool CodexSkillListing CodexAgentsMd CodexCollaborationMode CodexEnvironmentContext CodexPermissions CodexDeveloperInstructions ]
   LeaveOuts.Vector<LeaveOut>
   ; The tool surface a metaflow declares for every launch.
