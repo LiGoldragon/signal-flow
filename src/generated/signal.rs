@@ -101,6 +101,14 @@ pub struct LaunchRequest {
     pub instruction_prompt: InstructionPrompt,
 }
 #[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Reopening {
+    pub address: flow_ethos::Address,
+    pub flow_id: flow_ethos::FlowId,
+    pub native_session_id: NativeSessionId,
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct SystemPromptText(pub String);
@@ -2138,6 +2146,7 @@ pub enum Input {
     SendSeveral(std::vec::Vec<Sending>),
     Interrupt(TargetedRequest),
     MetaflowsWithIds,
+    RehearseReopen(Reopening),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -2258,6 +2267,7 @@ pub enum Output {
     SentSeveral(std::vec::Vec<Reached>),
     UnknownFaculty(flow_ethos::Target),
     ListedWithIds(std::vec::Vec<Metaflow>),
+    RehearsedReopen(Command),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -2431,6 +2441,10 @@ pub trait Answering {
     fn metaflows_with_ids(
         &self,
     ) -> std::result::Result<RecipientResolutionRejection, Output>;
+    fn rehearse_reopen(
+        &self,
+        reopening: &Reopening,
+    ) -> std::result::Result<StopRejection, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -2634,6 +2648,11 @@ impl Answerable for Input {
                 nexus
                     .metaflows_with_ids()
                     .map_or_else(|refusal| refusal, Output::RecipientResolutionRejected)
+            }
+            Input::RehearseReopen(carried) => {
+                nexus
+                    .rehearse_reopen(carried)
+                    .map_or_else(|refusal| refusal, Output::StopRejected)
             }
         }
     }

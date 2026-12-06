@@ -477,7 +477,9 @@ Signal
   SendSeveral.Vector<Sending>
   ; Escape, then sending: the one message that must break in.
   Interrupt.TargetedRequest
-  MetaflowsWithIds ]
+  MetaflowsWithIds
+  ; Appended, so every earlier variant keeps its tag.
+  RehearseReopen.Reopening ]
 [ Started.Launched
   Refreshed
   RecipientResolved.FlowNode
@@ -570,7 +572,9 @@ Signal
   ; A Send, an Interrupt or a SendSeveral named a faculty the directory
   ; does not hold, by a name or an address; nothing was admitted.
   UnknownFaculty.Target
-  ListedWithIds.Vector<Metaflow> ]
+  ListedWithIds.Vector<Metaflow>
+  ; RehearseReopen's answer, appended, so every earlier variant keeps its tag.
+  RehearsedReopen.Command ]
 [
   ; A faculty, and the flow it is Awake as or Asleep.
   Metaflow.{ Faculty State }
@@ -597,6 +601,12 @@ Signal
   ; Launch and Rehearse take the same declared request. Rehearse renders the
   ; final native invocation and creates none of its resources.
   LaunchRequest.{ Address Remembering InstructionPrompt }
+  ; RehearseReopen renders the whole command that reopens an existing thread on
+  ; its own native session, here: the environment line run in its pane, then its
+  ; harness resumed, with the thread's FlowId in its system prompt's footer, its
+  ; title, and its hook and Flow MCP on its own socket link. The thread need not
+  ; be held here. It creates none of the resources it names.
+  Reopening.{ Address FlowId NativeSessionId }
   SystemPromptText.String
   SystemPromptSha256.String
   InstructionPrompt.String
