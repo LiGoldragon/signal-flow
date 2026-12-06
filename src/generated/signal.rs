@@ -1714,7 +1714,6 @@ pub enum SendFailureReason {
 pub struct SendAcceptance {
     pub delivery_id: flow_ethos::DeliveryId,
     pub request_id: flow_ethos::RequestId,
-    pub delivery_cursor: DeliveryCursor,
     pub delivery_state: DeliveryState,
 }
 #[rustfmt::skip]
@@ -1843,7 +1842,7 @@ pub enum VisibleSendFailureReason {
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct VisibleSendAcceptance {
     pub request_id: flow_ethos::RequestId,
-    pub delivery_cursor: DeliveryCursor,
+    pub delivery_id: flow_ethos::DeliveryId,
     pub visible_delivery_state: VisibleDeliveryState,
 }
 #[rustfmt::skip]

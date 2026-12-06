@@ -1088,7 +1088,7 @@ Signal
                       Refused.Refusal
                       ReceiptUncertain
                       NotSent.String ]
-  SendAcceptance.{ DeliveryId RequestId DeliveryCursor DeliveryState }
+  SendAcceptance.{ DeliveryId RequestId DeliveryState }
   DeliverySnapshot.{ DeliveryCursor DeliveryId RequestId SentBy Address DeliveryState }
   SendObservation.{ StoreIdentity DeliveryCursor Vector<DeliverySnapshot> }
   DrainOutcome.{ Address DrainState.[ Delivered Held.Vector<DeliveryId> ] }
@@ -1142,7 +1142,7 @@ Signal
                              Refused.VisibleRefusal
                              ReceiptUncertain
                              NotSent.String ]
-  VisibleSendAcceptance.{ RequestId DeliveryCursor VisibleDeliveryState }
+  VisibleSendAcceptance.{ RequestId DeliveryId VisibleDeliveryState }
   VisibleDeliverySnapshot.{ RequestId DeliveryCursor VisibleSender Address VisibleDeliveryState }
   VisibleSendObservation.{ StoreIdentity DeliveryCursor Vector<VisibleDeliverySnapshot> }
   ArchiveHold.[ AdmissionPending
