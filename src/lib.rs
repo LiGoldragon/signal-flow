@@ -2,11 +2,14 @@ pub mod generated;
 pub use generated::signal::*;
 
 pub use flow_ethos::{
-    Address, AnswerableTask, Aspect, Context, DeliveryId, DonePayload, FlowId, HarnessKind, Key,
-    Lock, Message, MetaSocketPath, Metaflow, Model, ModelName, NativeInput, OrdinarySocketPath,
-    Process, QueueEntry, Request, RequestId, ResultPayload, SentBy, Source, Start, Subaspect,
-    Target, Topic, Verbatim,
+    Address, AnswerableTask, Aspect, Context, DeliveryId, DonePayload, Faculty, FlowId, HarnessKind,
+    Key, Lock, Message, MetaSocketPath, Model, ModelName, NativeInput, OrdinarySocketPath, Process,
+    QueueEntry, Request, RequestId, ResultPayload, SentBy, Source, Start, State, Subaspect, Target,
+    Topic, Verbatim,
 };
+/// Every metaflow whole, as Observe.Metaflows answers it. Metaflow, here,
+/// is a faculty and its state, as MetaflowsWithIds lists it.
+pub use flow_ethos::Metaflow as ObservedMetaflow;
 pub use flow_ethos::MessageSender;
 
 pub use signal::{ByteViewable, Restorable, Signal, Signalizable};

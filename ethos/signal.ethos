@@ -298,8 +298,12 @@
 ; The last turn end of each harness is kept in Flow's Memory, so the state
 ; on open outlives a restart. Nothing is re-read on a timer.
 ;
+; Metaflows lists every faculty the directory holds, by its name.
+; MetaflowsWithIds lists each with the flow it is Awake as, or Asleep when
+; no flow of it runs.
+;
 ; Observe.Metaflows opens an exchange that goes on answering: on open it
-; sends MetaflowsObserved, the metaflows as Metaflows lists them; then, at
+; sends MetaflowsObserved, every metaflow whole; then, at
 ; each commit that changes them, one MetaflowChanged for each metaflow that
 ; is no longer as last sent, as it now stands, and one MetaflowGone for
 ; each that is no longer listed, and it ends when the observer goes.
@@ -421,7 +425,7 @@
 
 Signal
 [
-  flow_ethos:[ Aspect Address FlowId Request Context Verbatim SentBy QueueEntry NativeInput DeliveryId Message Process Metaflow Key Model Topic Subaspect OrdinarySocketPath MetaSocketPath ModelName HarnessKind Minutes AnswerableTask RequestId ResultPayload MessageSender Target ] ]
+  flow_ethos:[ Aspect Address FlowId Request Context Verbatim SentBy QueueEntry NativeInput DeliveryId Message Process ObservedMetaflow.Metaflow State Faculty Key Model Topic Subaspect OrdinarySocketPath MetaSocketPath ModelName HarnessKind Minutes AnswerableTask RequestId ResultPayload MessageSender Target ] ]
 [ StartProfile.LaunchProfile
   Refresh.Address
   ResolveRecipient.RecipientResolutionRequest
@@ -472,7 +476,8 @@ Signal
   TakeDown.Address
   SendSeveral.Vector<Sending>
   ; Escape, then sending: the one message that must break in.
-  Interrupt.TargetedRequest ]
+  Interrupt.TargetedRequest
+  MetaflowsWithIds ]
 [ Started.Launched
   Refreshed
   RecipientResolved.FlowNode
@@ -490,7 +495,7 @@ Signal
   RequestArchived.RequestId
   Released
   Current.[ Awake.FlowId Asleep Unknown Down ]
-  Listed.Vector<Metaflow>
+  Listed.Vector<Faculty>
   ThreadIdentified.Address
   Sent.VisibleSendReceipt                ; Send's; Send also answers SendAccepted, Deliver's
   SendsObserved.VisibleSendObservation
@@ -545,8 +550,8 @@ Signal
   UndecodableObserved.Vector<UndecodableFrame>
   TurnEndsObserved.Vector<TurnEnd>
   TurnEnded.TurnEnd
-  MetaflowsObserved.Vector<Metaflow>
-  MetaflowChanged.Metaflow
+  MetaflowsObserved.Vector<ObservedMetaflow>
+  MetaflowChanged.ObservedMetaflow
   MetaflowGone.Address
   CancelRejected.RequestRejection
   SilenceRejected.RequestRejection
@@ -564,8 +569,11 @@ Signal
   SentSeveral.Vector<Reached>
   ; A Send, an Interrupt or a SendSeveral named a faculty the directory
   ; does not hold, by a name or an address; nothing was admitted.
-  UnknownFaculty.Target ]
+  UnknownFaculty.Target
+  ListedWithIds.Vector<Metaflow> ]
 [
+  ; A faculty, and the flow it is Awake as or Asleep.
+  Metaflow.{ Faculty State }
   TakeDownRejection.[ UnknownAddress Locked CustodyUnresolved NativeCloseRefused PersistenceRefused ]
   SessionId.String
   Tokens.Integer

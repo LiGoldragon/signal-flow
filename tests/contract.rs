@@ -760,37 +760,60 @@ fn caller_names_the_flow_its_aspect_and_model() {
     );
 }
 
-/// Metaflows lists preserve the address, current state, past flows and queued
-/// requests as one typed record. The concrete text is the specification.
+/// Metaflows lists every faculty by its name; MetaflowsWithIds lists each
+/// with the flow it is Awake as, or Asleep. The concrete text is the
+/// specification.
 #[test]
-fn metaflows_query_and_listed_metaflow_roundtrip() {
+fn metaflows_query_and_listed_faculties_roundtrip() {
     let query = Potential::<Input>::from("Metaflows")
         .actualize(&mut budget())
         .unwrap();
     assert_eq!(query, Input::Metaflows);
 
-    let text = "Listed.[ { { Psyche flow Fable } Awake.f1c841 [ past-1 ] [] } ]";
+    let text = "Listed.[ Design.System Operation.Heartbeat ]";
     let restored = Potential::<Output>::from(text)
         .actualize(&mut budget())
         .unwrap();
-    let Output::Listed(rows) = &restored else {
-        panic!("Metaflows answers with typed metaflow records")
+    let Output::Listed(faculties) = &restored else {
+        panic!("Metaflows answers with the faculties' names")
     };
-    assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].address.aspect, Aspect::Psyche);
     assert_eq!(
-        rows[0].address.topic,
-        signal_flow::Topic("flow".to_string())
+        faculties[0],
+        signal_flow::Faculty(flow_ethos::Role::Design(flow_ethos::Domain::System))
+    );
+    assert_eq!(faculties.len(), 2);
+    let archive = rkyv::to_bytes::<rkyv::rancor::Error>(&restored).unwrap();
+    assert_eq!(
+        rkyv::from_bytes::<Output, rkyv::rancor::Error>(&archive).unwrap(),
+        restored
+    );
+    assert_eq!(restored.datomize(vec![]).protosize().compact(), text);
+}
+
+#[test]
+fn metaflows_with_ids_query_and_listed_metaflows_roundtrip() {
+    let query = Potential::<Input>::from("MetaflowsWithIds")
+        .actualize(&mut budget())
+        .unwrap();
+    assert_eq!(query, Input::MetaflowsWithIds);
+
+    let text = "ListedWithIds.[ { Design.System Awake.f1c841 } { Operation.Heartbeat Asleep } ]";
+    let restored = Potential::<Output>::from(text)
+        .actualize(&mut budget())
+        .unwrap();
+    let Output::ListedWithIds(rows) = &restored else {
+        panic!("MetaflowsWithIds answers with each faculty and its state")
+    };
+    assert_eq!(rows.len(), 2);
+    assert_eq!(
+        rows[0].faculty,
+        signal_flow::Faculty(flow_ethos::Role::Design(flow_ethos::Domain::System))
     );
     assert_eq!(
         rows[0].state,
         flow_ethos::State::Awake(signal_flow::FlowId("f1c841".to_string()))
     );
-    assert_eq!(
-        rows[0].past,
-        flow_ethos::Past(vec![signal_flow::FlowId("past-1".to_string())])
-    );
-    assert!(rows[0].queue.0.is_empty());
+    assert_eq!(rows[1].state, flow_ethos::State::Asleep);
     let archive = rkyv::to_bytes::<rkyv::rancor::Error>(&restored).unwrap();
     assert_eq!(
         rkyv::from_bytes::<Output, rkyv::rancor::Error>(&archive).unwrap(),
@@ -811,26 +834,6 @@ fn store_refusal_roundtrips_with_its_error_text() {
         Output::Refused(Refusal::Store("database unavailable".into()))
     );
     assert_eq!(response.datomize(vec![]).protosize().compact(), text);
-}
-
-/// A sleeping metaflow retains its queue without claiming an awake flow.
-#[test]
-fn listed_asleep_metaflow_roundtrips_without_a_current_flow() {
-    let text = "Listed.[ { { Mind topics Astra } Asleep [] [] } ]";
-    let restored = Potential::<Output>::from(text)
-        .actualize(&mut budget())
-        .unwrap();
-    let Output::Listed(rows) = &restored else {
-        panic!("Metaflows answers with typed metaflow records")
-    };
-    assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].state, flow_ethos::State::Asleep);
-    let archive = rkyv::to_bytes::<rkyv::rancor::Error>(&restored).unwrap();
-    assert_eq!(
-        rkyv::from_bytes::<Output, rkyv::rancor::Error>(&archive).unwrap(),
-        restored
-    );
-    assert_eq!(restored.datomize(vec![]).protosize().compact(), text);
 }
 
 #[test]
@@ -885,7 +888,7 @@ fn an_ended_metaflow_is_no_datom_of_the_contract() {
         "Ended",
         "Current.Ended",
         "Refused.Ended.{ Psyche flow Fable }",
-        "Listed.[ { { Psyche flow Fable } Ended [] [] } ]",
+        "ListedWithIds.[ { Design.System Ended } ]",
         "StartRejected.AddressEnded",
     ] {
         assert!(
