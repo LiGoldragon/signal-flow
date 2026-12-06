@@ -1611,13 +1611,6 @@ pub enum Reached {
     Refused(VisibleRefusal),
 }
 #[rustfmt::skip]
-#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct RunningFlow {
-    pub address: flow_ethos::Address,
-    pub flow_id: flow_ethos::FlowId,
-}
-#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct DeliveryCursor(pub i64);
@@ -2107,7 +2100,7 @@ pub enum Input {
     ArchiveRequest(flow_ethos::RequestId),
     Release(flow_ethos::Lock),
     Current(flow_ethos::Address),
-    Faculties,
+    Metaflows,
     IdentifyThread(IdentifyThread_Data),
     Send(TargetedRequest),
     ObserveSends(std::option::Option<DeliveryCursor>),
@@ -2138,7 +2131,6 @@ pub enum Input {
     TakeDown(flow_ethos::Address),
     SendSeveral(std::vec::Vec<Sending>),
     Interrupt(TargetedRequest),
-    Flows,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -2186,7 +2178,7 @@ pub enum Output {
     RequestArchived(flow_ethos::RequestId),
     Released,
     Current(Current_Data),
-    Faculties(std::vec::Vec<flow_ethos::Address>),
+    Listed(std::vec::Vec<flow_ethos::Metaflow>),
     ThreadIdentified(flow_ethos::Address),
     Sent(VisibleSendReceipt),
     SendsObserved(VisibleSendObservation),
@@ -2258,7 +2250,6 @@ pub enum Output {
     StartedDry(Launched),
     SentSeveral(std::vec::Vec<Reached>),
     UnknownFaculty(flow_ethos::Target),
-    Flows(std::vec::Vec<RunningFlow>),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -2319,9 +2310,9 @@ pub trait Answering {
         &self,
         address: &flow_ethos::Address,
     ) -> std::result::Result<Current_Data, Output>;
-    fn faculties(
+    fn metaflows(
         &self,
-    ) -> std::result::Result<std::vec::Vec<flow_ethos::Address>, Output>;
+    ) -> std::result::Result<std::vec::Vec<flow_ethos::Metaflow>, Output>;
     fn identify_thread(
         &self,
         identify_thread: &IdentifyThread_Data,
@@ -2429,7 +2420,6 @@ pub trait Answering {
         &self,
         targeted_request: &TargetedRequest,
     ) -> std::result::Result<RefreshRejection, Output>;
-    fn flows(&self) -> std::result::Result<RecipientResolutionRejection, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -2512,8 +2502,8 @@ impl Answerable for Input {
             Input::Current(carried) => {
                 nexus.current(carried).map_or_else(|refusal| refusal, Output::Current)
             }
-            Input::Faculties => {
-                nexus.faculties().map_or_else(|refusal| refusal, Output::Faculties)
+            Input::Metaflows => {
+                nexus.metaflows().map_or_else(|refusal| refusal, Output::Listed)
             }
             Input::IdentifyThread(carried) => {
                 nexus
@@ -2628,11 +2618,6 @@ impl Answerable for Input {
                 nexus
                     .interrupt(carried)
                     .map_or_else(|refusal| refusal, Output::RefreshRejected)
-            }
-            Input::Flows => {
-                nexus
-                    .flows()
-                    .map_or_else(|refusal| refusal, Output::RecipientResolutionRejected)
             }
         }
     }
