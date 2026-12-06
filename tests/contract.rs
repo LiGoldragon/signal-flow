@@ -760,21 +760,85 @@ fn caller_names_the_flow_its_aspect_and_model() {
     );
 }
 
-/// Metaflows lists preserve the address, current state, past flows and queued
-/// requests as one typed record. The concrete text is the specification.
+/// Faculties answers the address of every faculty and Flows each running
+/// flow as its address and its id. The concrete text is the specification.
 #[test]
-fn metaflows_query_and_listed_metaflow_roundtrip() {
-    let query = Potential::<Input>::from("Metaflows")
-        .actualize(&mut budget())
-        .unwrap();
-    assert_eq!(query, Input::Metaflows);
+fn faculties_and_flows_queries_and_answers_roundtrip() {
+    for (text, query) in [
+        ("Faculties", Input::Faculties),
+        ("Flows", Input::Flows),
+    ] {
+        assert_eq!(
+            Potential::<Input>::from(text)
+                .actualize(&mut budget())
+                .unwrap(),
+            query
+        );
+    }
+    assert!(
+        Potential::<Input>::from("Metaflows")
+            .actualize(&mut budget())
+            .is_err(),
+        "Metaflows is no query of this contract"
+    );
 
-    let text = "Listed.[ { { Psyche flow Fable } Awake.f1c841 [ past-1 ] [] } ]";
+    let address = signal_flow::Address {
+        aspect: Aspect::Psyche,
+        topic: signal_flow::Topic("flow".to_string()),
+        model: signal_flow::Model::Fable,
+    };
+    let text = "Faculties.[ { Psyche flow Fable } { Field gathering Luna } ]";
     let restored = Potential::<Output>::from(text)
         .actualize(&mut budget())
         .unwrap();
-    let Output::Listed(rows) = &restored else {
-        panic!("Metaflows answers with typed metaflow records")
+    let Output::Faculties(addresses) = &restored else {
+        panic!("Faculties answers with the address of every faculty")
+    };
+    assert_eq!(addresses.len(), 2);
+    assert_eq!(addresses[0], address);
+    let archive = rkyv::to_bytes::<rkyv::rancor::Error>(&restored).unwrap();
+    assert_eq!(
+        rkyv::from_bytes::<Output, rkyv::rancor::Error>(&archive).unwrap(),
+        restored
+    );
+    assert_eq!(restored.datomize(vec![]).protosize().compact(), text);
+
+    let text = "Flows.[ { { Psyche flow Fable } f1c841 } ]";
+    let restored = Potential::<Output>::from(text)
+        .actualize(&mut budget())
+        .unwrap();
+    assert_eq!(
+        restored,
+        Output::Flows(vec![signal_flow::Flow {
+            address,
+            flow_id: signal_flow::FlowId("f1c841".to_string()),
+        }])
+    );
+    let archive = rkyv::to_bytes::<rkyv::rancor::Error>(&restored).unwrap();
+    assert_eq!(
+        rkyv::from_bytes::<Output, rkyv::rancor::Error>(&archive).unwrap(),
+        restored
+    );
+    assert_eq!(restored.datomize(vec![]).protosize().compact(), text);
+    assert!(
+        Potential::<Output>::from("Listed.[]")
+            .actualize(&mut budget())
+            .is_err(),
+        "Listed is no answer of this contract"
+    );
+}
+
+/// An observed metaflow list preserves the address, current state, past
+/// flows and queued requests as one typed record. The concrete text is the
+/// specification.
+#[test]
+fn observed_metaflow_roundtrips() {
+    let text = "MetaflowsObserved.[ { { Psyche flow Fable } Awake.f1c841 [ past-1 ] [] } ]";
+    let restored = Potential::<Output>::from(text)
+        .actualize(&mut budget())
+        .unwrap();
+    let Output::MetaflowsObserved(rows) = &restored else {
+        panic!("Observe.Metaflows answers with typed metaflow records")
     };
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].address.aspect, Aspect::Psyche);
@@ -815,13 +879,13 @@ fn store_refusal_roundtrips_with_its_error_text() {
 
 /// A sleeping metaflow retains its queue without claiming an awake flow.
 #[test]
-fn listed_asleep_metaflow_roundtrips_without_a_current_flow() {
-    let text = "Listed.[ { { Mind topics Astra } Asleep [] [] } ]";
+fn observed_asleep_metaflow_roundtrips_without_a_current_flow() {
+    let text = "MetaflowsObserved.[ { { Mind topics Astra } Asleep [] [] } ]";
     let restored = Potential::<Output>::from(text)
         .actualize(&mut budget())
         .unwrap();
-    let Output::Listed(rows) = &restored else {
-        panic!("Metaflows answers with typed metaflow records")
+    let Output::MetaflowsObserved(rows) = &restored else {
+        panic!("Observe.Metaflows answers with typed metaflow records")
     };
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].state, flow_ethos::State::Asleep);
@@ -885,7 +949,7 @@ fn an_ended_metaflow_is_no_datom_of_the_contract() {
         "Ended",
         "Current.Ended",
         "Refused.Ended.{ Psyche flow Fable }",
-        "Listed.[ { { Psyche flow Fable } Ended [] [] } ]",
+        "MetaflowsObserved.[ { { Psyche flow Fable } Ended [] [] } ]",
         "StartRejected.AddressEnded",
     ] {
         assert!(
@@ -1263,7 +1327,7 @@ fn a_turn_end_subscription_names_address_harness_and_flow_round_trip() {
     }
 }
 
-/// Observe.Metaflows subscribes to the metaflows: as Metaflows lists them
+/// Observe.Metaflows subscribes to the metaflows: every metaflow Flow holds
 /// on open, then each one that changes as it now stands, and the Address
 /// of each no longer listed. Datom to rkyv to datom returns the same text.
 #[test]
