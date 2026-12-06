@@ -13,9 +13,12 @@
 ; in no flow sends as Unbound and is served. The recipient is the Address
 ; the Send names and must be a metaflow Flow holds; a recipient Address whose
 ; topic is not an uncapitalized camelCase identifier is refused TopicRefused,
-; carrying the topic as written. Priority determines delivery: an Awake recipient receives
-; every priority immediately and HardAbrupt alone interrupts; an Asleep
-; recipient queues Soft and is woken by MiddleAbrupt or HardAbrupt. A native
+; carrying the topic as written. A Send names no priority: it is plain
+; sending, admitted at MiddleAbrupt, and Interrupt is Escape, then sending,
+; admitted at HardAbrupt. An Awake recipient receives every priority
+; immediately and HardAbrupt alone interrupts; an Asleep recipient queues
+; Soft, which only the Nexus's own traffic carries, and is woken by
+; MiddleAbrupt or HardAbrupt. A native
 ; receipt settles a Send as Delivered; submission without that receipt remains
 ; Attempting or Uncertain and is never retried blindly. Living carries the
 ; living's words, one saying; several of his sayings are several Sends.
@@ -24,7 +27,12 @@
 ; Address the Send writes: the Nexus routes it. A request whose sender is
 ; no Address (Unbound, Flow, Unknown) keeps its answer with it, and Answer
 ; reads it by the request's id: Answered with the answer as it would land
-; in a prompt, its sender and priority with it, or AnswerRejected.
+; in a prompt, or AnswerRejected.
+;
+; What a recipient reads is a Reading: the kind first, then who it is from,
+; then the id, then the body; no priority is shown. In a Result or a Done
+; the id is that of what it answers; in every other kind it is the
+; message's own. A Reminder names no sender: the Nexus alone sends it.
 ;
 ; DeliverAll asks Flow to deliver every queued message for an Address and does
 ; not insert a prompt when that queue is empty.
@@ -416,7 +424,7 @@
 
 Signal
 [
-  flow_ethos:[ Aspect Address FlowId Request Context Verbatim SentBy QueueEntry NativeInput LogicalDeliveryId Message Process Metaflow Key Model Topic Subaspect OrdinarySocketPath MetaSocketPath ModelName HarnessKind Minutes AnswerableTask RequestId ResultPayload ] ]
+  flow_ethos:[ Aspect Address FlowId Request Context Verbatim SentBy QueueEntry NativeInput LogicalDeliveryId Message Process Metaflow Key Model Topic Subaspect OrdinarySocketPath MetaSocketPath ModelName HarnessKind Minutes AnswerableTask RequestId ResultPayload MessageSender Target ] ]
 [ StartProfile.LaunchProfile
   Refresh.Address
   ResolveRecipient.RecipientResolutionRequest
@@ -436,7 +444,7 @@ Signal
   Current.Address
   Metaflows
   IdentifyThread.{ Process NativeSessionId }
-  Send.SendRequest
+  Send.TargetedRequest
   ObserveSends.Option<DeliveryCursor>
   ObserveSender.{ Process Option<NativeSessionId> Option<DeliveryCursor> }
   ObserveDeliveries.Option<DeliveryCursor>
@@ -465,7 +473,9 @@ Signal
   ; TakeDown closes as is, without asking for another crystallization.
   Start.Address
   TakeDown.Address
-  SendSeveral.Vector<Sending> ]
+  SendSeveral.Vector<Sending>
+  ; Escape, then sending: the one message that must break in.
+  Interrupt.TargetedRequest ]
 [ Started.Launched
   Refreshed
   RecipientResolved.FlowNode
@@ -507,7 +517,7 @@ Signal
   Queues.Vector<Queue>
   Hot.Vector<Warmth>
   Reminded.RequestId
-  Answered.VisibleNativeInput
+  Answered.Reading
   RequestClosed.RequestId
   SendsSnapshotted.VisibleSendObservation
   StartAmbiguous.PromptDeliveryIntent
@@ -554,7 +564,10 @@ Signal
   TakenDown.Address
   TakeDownRejected.TakeDownRejection
   StartedDry.Launched
-  SentSeveral.Vector<Reached> ]
+  SentSeveral.Vector<Reached>
+  ; A Send, an Interrupt or a SendSeveral named a faculty the directory
+  ; does not hold, by a name or an address; nothing was admitted.
+  UnknownFaculty.Target ]
 [
   TakeDownRejection.[ UnknownAddress Locked CustodyUnresolved NativeCloseRefused PersistenceRefused ]
   SessionId.String
@@ -1021,10 +1034,24 @@ Signal
   ; Unbound: a sender in no flow.
   VisibleSender.[ Sender.Address Unknown Notification Unbound ]
   VisibleNativeInput.{ VisibleSender DeliveredMessage }
+  ; What the Nexus admits: a request under the priority it arrives at.
   SendRequest.{ Address SendableMessage }
+  ; What a Send or an Interrupt names: where it goes and what it asks.
+  TargetedRequest.{ Target SendableRequest }
+  ; What a recipient reads.
+  Reading.[ Order.{ MessageSender RequestId String }
+            Question.{ MessageSender RequestId String }
+            Living.{ MessageSender RequestId Context Verbatim }
+            Result.{ MessageSender RequestId String }
+            Notice.{ MessageSender RequestId String }
+            Task.{ MessageSender RequestId Minutes String }
+            Done.{ MessageSender RequestId String }
+            Reminder.{ RequestId String }
+            PriorResult.{ MessageSender String }
+            PriorDone.{ MessageSender String } ]
   ; Expand in written entry and address order; are all ordinary Send admissions.
-  Sending.[ ToOne.SendRequest
-             ToSeveral.{ Vector<Address> SendableMessage } ]
+  Sending.[ ToOne.TargetedRequest
+             ToSeveral.{ Vector<Target> SendableRequest } ]
   Reached.[ Sent.RequestId
             Down.Address
             Refused.VisibleRefusal ]

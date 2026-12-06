@@ -1359,14 +1359,14 @@ pub enum SendableMessage {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct Order_Data {
+pub struct DeliveredRequest_Order_Data {
     pub request_id: flow_ethos::RequestId,
     pub string: String,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct Question_Data {
+pub struct DeliveredRequest_Question_Data {
     pub request_id: flow_ethos::RequestId,
     pub string: String,
 }
@@ -1388,14 +1388,14 @@ pub struct DeliveredRequest_Result_Data {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct Notice_Data {
+pub struct DeliveredRequest_Notice_Data {
     pub request_id: flow_ethos::RequestId,
     pub string: String,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct Task_Data {
+pub struct DeliveredRequest_Task_Data {
     pub request_id: flow_ethos::RequestId,
     pub minutes: flow_ethos::Minutes,
     pub string: String,
@@ -1418,12 +1418,12 @@ pub struct DeliveredRequest_Reminder_Data {
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum DeliveredRequest {
-    Order(Order_Data),
-    Question(Question_Data),
+    Order(DeliveredRequest_Order_Data),
+    Question(DeliveredRequest_Question_Data),
     Living(DeliveredRequest_Living_Data),
     Result(DeliveredRequest_Result_Data),
-    Notice(Notice_Data),
-    Task(Task_Data),
+    Notice(DeliveredRequest_Notice_Data),
+    Task(DeliveredRequest_Task_Data),
     Done(DeliveredRequest_Done_Data),
     Reminder(DeliveredRequest_Reminder_Data),
     PriorResult(String),
@@ -1490,15 +1490,116 @@ pub struct SendRequest {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct TargetedRequest {
+    pub target: flow_ethos::Target,
+    pub sendable_request: SendableRequest,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Reading_Order_Data {
+    pub message_sender: flow_ethos::MessageSender,
+    pub request_id: flow_ethos::RequestId,
+    pub string: String,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Reading_Question_Data {
+    pub message_sender: flow_ethos::MessageSender,
+    pub request_id: flow_ethos::RequestId,
+    pub string: String,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Reading_Living_Data {
+    pub message_sender: flow_ethos::MessageSender,
+    pub request_id: flow_ethos::RequestId,
+    pub context: flow_ethos::Context,
+    pub verbatim: flow_ethos::Verbatim,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Reading_Result_Data {
+    pub message_sender: flow_ethos::MessageSender,
+    pub request_id: flow_ethos::RequestId,
+    pub string: String,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Reading_Notice_Data {
+    pub message_sender: flow_ethos::MessageSender,
+    pub request_id: flow_ethos::RequestId,
+    pub string: String,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Reading_Task_Data {
+    pub message_sender: flow_ethos::MessageSender,
+    pub request_id: flow_ethos::RequestId,
+    pub minutes: flow_ethos::Minutes,
+    pub string: String,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Reading_Done_Data {
+    pub message_sender: flow_ethos::MessageSender,
+    pub request_id: flow_ethos::RequestId,
+    pub string: String,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Reading_Reminder_Data {
+    pub request_id: flow_ethos::RequestId,
+    pub string: String,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct PriorResult_Data {
+    pub message_sender: flow_ethos::MessageSender,
+    pub string: String,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct PriorDone_Data {
+    pub message_sender: flow_ethos::MessageSender,
+    pub string: String,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum Reading {
+    Order(Reading_Order_Data),
+    Question(Reading_Question_Data),
+    Living(Reading_Living_Data),
+    Result(Reading_Result_Data),
+    Notice(Reading_Notice_Data),
+    Task(Reading_Task_Data),
+    Done(Reading_Done_Data),
+    Reminder(Reading_Reminder_Data),
+    PriorResult(PriorResult_Data),
+    PriorDone(PriorDone_Data),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct ToSeveral_Data {
-    pub address_vector: std::vec::Vec<flow_ethos::Address>,
-    pub sendable_message: SendableMessage,
+    pub target_vector: std::vec::Vec<flow_ethos::Target>,
+    pub sendable_request: SendableRequest,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Sending {
-    ToOne(SendRequest),
+    ToOne(TargetedRequest),
     ToSeveral(ToSeveral_Data),
 }
 #[rustfmt::skip]
@@ -2001,7 +2102,7 @@ pub enum Input {
     Current(flow_ethos::Address),
     Metaflows,
     IdentifyThread(IdentifyThread_Data),
-    Send(SendRequest),
+    Send(TargetedRequest),
     ObserveSends(std::option::Option<DeliveryCursor>),
     ObserveSender(ObserveSender_Data),
     ObserveDeliveries(std::option::Option<DeliveryCursor>),
@@ -2029,6 +2130,7 @@ pub enum Input {
     Start(flow_ethos::Address),
     TakeDown(flow_ethos::Address),
     SendSeveral(std::vec::Vec<Sending>),
+    Interrupt(TargetedRequest),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -2100,7 +2202,7 @@ pub enum Output {
     Queues(std::vec::Vec<Queue>),
     Hot(std::vec::Vec<Warmth>),
     Reminded(flow_ethos::RequestId),
-    Answered(VisibleNativeInput),
+    Answered(Reading),
     RequestClosed(flow_ethos::RequestId),
     SendsSnapshotted(VisibleSendObservation),
     StartAmbiguous(PromptDeliveryIntent),
@@ -2147,6 +2249,7 @@ pub enum Output {
     TakeDownRejected(TakeDownRejection),
     StartedDry(Launched),
     SentSeveral(std::vec::Vec<Reached>),
+    UnknownFaculty(flow_ethos::Target),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -2216,7 +2319,7 @@ pub trait Answering {
     ) -> std::result::Result<flow_ethos::Address, Output>;
     fn send(
         &self,
-        send_request: &SendRequest,
+        targeted_request: &TargetedRequest,
     ) -> std::result::Result<VisibleSendReceipt, Output>;
     fn observe_sends(
         &self,
@@ -2292,7 +2395,7 @@ pub trait Answering {
     fn answer(
         &self,
         request_id: &flow_ethos::RequestId,
-    ) -> std::result::Result<VisibleNativeInput, Output>;
+    ) -> std::result::Result<Reading, Output>;
     fn close_request(
         &self,
         request_id: &flow_ethos::RequestId,
@@ -2313,6 +2416,10 @@ pub trait Answering {
         &self,
         sending_vector: &std::vec::Vec<Sending>,
     ) -> std::result::Result<StartRejection, Output>;
+    fn interrupt(
+        &self,
+        targeted_request: &TargetedRequest,
+    ) -> std::result::Result<RefreshRejection, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -2506,6 +2613,11 @@ impl Answerable for Input {
                 nexus
                     .send_several(carried)
                     .map_or_else(|refusal| refusal, Output::RehearseRejected)
+            }
+            Input::Interrupt(carried) => {
+                nexus
+                    .interrupt(carried)
+                    .map_or_else(|refusal| refusal, Output::RefreshRejected)
             }
         }
     }
