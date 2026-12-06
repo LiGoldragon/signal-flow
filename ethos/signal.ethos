@@ -177,7 +177,7 @@
 ; nothing. ReapStanding says where a pending reap stands.
 ;
 ; A Task (flow_ethos Request) is an order with its Minutes: Flow keeps it,
-; named by the LogicalDeliveryId it answers the send with, and when the
+; named by the DeliveryId it answers the send with, and when the
 ; minutes lapse with no Done naming it, sends its sender Soft.Notice with
 ; Wake, then again every Minutes, four reminders in all; with the last, the
 ; sender is sent the task's failure. Flow owns the Minutes rule at
@@ -421,7 +421,7 @@
 
 Signal
 [
-  flow_ethos:[ Aspect Address FlowId Request Context Verbatim SentBy QueueEntry NativeInput LogicalDeliveryId Message Process Metaflow Key Model Topic Subaspect OrdinarySocketPath MetaSocketPath ModelName HarnessKind Minutes AnswerableTask RequestId ResultPayload MessageSender Target ] ]
+  flow_ethos:[ Aspect Address FlowId Request Context Verbatim SentBy QueueEntry NativeInput DeliveryId Message Process Metaflow Key Model Topic Subaspect OrdinarySocketPath MetaSocketPath ModelName HarnessKind Minutes AnswerableTask RequestId ResultPayload MessageSender Target ] ]
 [ StartProfile.LaunchProfile
   Refresh.Address
   ResolveRecipient.RecipientResolutionRequest
@@ -1072,25 +1072,26 @@ Signal
                   Archived
                   ; handed to a seat, its receipt never seen, then given up: never sent again
                   Abandoned ]
-  SendReceipt.{ LogicalDeliveryId RequestId }
+  SendReceipt.{ DeliveryId RequestId }
   SendFailure.[ Unadmitted.SendFailureReason
-                Admitted.{ LogicalDeliveryId RequestId SendFailureReason } ]
+                Admitted.{ DeliveryId RequestId SendFailureReason } ]
   SendFailureReason.[ RecipientUnavailable.Address
                       QueueNotPermitted
                       Refused.Refusal
                       ReceiptUncertain
                       NotSent.String ]
-  SendAcceptance.{ LogicalDeliveryId RequestId DeliveryCursor DeliveryState }
-  DeliverySnapshot.{ DeliveryCursor LogicalDeliveryId RequestId SentBy Address DeliveryState }
+  SendAcceptance.{ DeliveryId RequestId DeliveryCursor DeliveryState }
+  DeliverySnapshot.{ DeliveryCursor DeliveryId RequestId SentBy Address DeliveryState }
   SendObservation.{ StoreIdentity DeliveryCursor Vector<DeliverySnapshot> }
-  DrainOutcome.{ Address DrainState.[ Delivered Held.Vector<LogicalDeliveryId> ] }
+  DrainOutcome.{ Address DrainState.[ Delivered Held.Vector<DeliveryId> ] }
   ; The Nexus uses this result while it admits, journals and delivers a
   ; message. It is never an ordinary Signal output.
   PrivateSendResponse.[ SendAccepted.SendAcceptance
                         Refused.Refusal
                         Sent.SendReceipt
                         Failed.SendFailure
-                        Down.Address ]
+                        Down.Address
+                        Kept.RequestId ]
   ; Public results project the private delivery ledger without its keys.
   ; Unresolved and Ambiguous preserve every open task and name why no answer
   ; was admitted.

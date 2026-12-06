@@ -2,10 +2,10 @@ pub mod generated;
 pub use generated::signal::*;
 
 pub use flow_ethos::{
-    Address, AnswerableTask, Aspect, Context, DonePayload, FlowId, HarnessKind, Key, Lock,
-    LogicalDeliveryId, Message, MetaSocketPath, Metaflow, Model, ModelName, NativeInput,
-    OrdinarySocketPath, Process, QueueEntry, Request, RequestId, ResultPayload, SentBy, Source,
-    Start, Subaspect, Target, Topic, Verbatim,
+    Address, AnswerableTask, Aspect, Context, DeliveryId, DonePayload, FlowId, HarnessKind, Key,
+    Lock, Message, MetaSocketPath, Metaflow, Model, ModelName, NativeInput, OrdinarySocketPath,
+    Process, QueueEntry, Request, RequestId, ResultPayload, SentBy, Source, Start, Subaspect,
+    Target, Topic, Verbatim,
 };
 pub use flow_ethos::MessageSender;
 
