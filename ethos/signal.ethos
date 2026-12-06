@@ -81,10 +81,7 @@
 ; CloseRequest abandon such an attempt); SimplifiedReplyOpen, a simplified
 ; flow's reply to it is not yet complete; AnswerUndelivered, a Result, a
 ; Done or a Reminder naming it is admitted and its own delivery has not
-; ended; TaskAnnouncementAdmitted, a request-id upgrade's task announcement
-; holding it is admitted and not yet delivered;
-; UpgradeAssignmentAdmitted, a request-id upgrade's assignment naming it is
-; admitted and not yet delivered; DirectSendInFlight, a direct Send of it
+; ended; DirectSendInFlight, a direct Send of it
 ; is still being answered; DeliveryNotEnded, its delivery is not yet
 ; Delivered, Read, Failed, Withdrawn or Abandoned.
 ;
@@ -1143,8 +1140,6 @@ Signal
                 AttemptUnfinished
                 SimplifiedReplyOpen
                 AnswerUndelivered
-                TaskAnnouncementAdmitted
-                UpgradeAssignmentAdmitted
                 DirectSendInFlight
                 DeliveryNotEnded ]
   ArchiveRejection.[ UnknownRequest NotYet.ArchiveHold StoreRefused ]

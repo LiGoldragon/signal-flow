@@ -1809,14 +1809,6 @@ fn not_yet_names_the_hold_that_keeps_a_request_from_its_archive() {
         ("AttemptUnfinished", ArchiveHold::AttemptUnfinished),
         ("SimplifiedReplyOpen", ArchiveHold::SimplifiedReplyOpen),
         ("AnswerUndelivered", ArchiveHold::AnswerUndelivered),
-        (
-            "TaskAnnouncementAdmitted",
-            ArchiveHold::TaskAnnouncementAdmitted,
-        ),
-        (
-            "UpgradeAssignmentAdmitted",
-            ArchiveHold::UpgradeAssignmentAdmitted,
-        ),
         ("DirectSendInFlight", ArchiveHold::DirectSendInFlight),
         ("DeliveryNotEnded", ArchiveHold::DeliveryNotEnded),
     ] {
